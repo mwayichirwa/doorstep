@@ -28,3 +28,9 @@ export const developmentShowcaseProducts = [
     image: 'photo-1555041469-a586c61ea9bc',
   },
 ] as const;
+
+export const developmentDeliveryAreas = [
+  { id: 'lilongwe', name: 'Lilongwe City', zone: 'Lilongwe', feeMwk: 3000 },
+  { id: 'blantyre', name: 'Blantyre City', zone: 'Blantyre', feeMwk: 3000 },
+  { id: 'zomba', name: 'Zomba City', zone: null, feeMwk: null },
+] as const;

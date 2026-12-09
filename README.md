@@ -10,7 +10,7 @@ DOORSTEP is a mobile-first, multi-vendor marketplace for Malawi. The app uses Ne
 - Account profile details, private profile-photo uploads, email/password updates, notifications, and role-gated buyer/seller tools.
 - Nationwide location hierarchy covering all 28 districts, with sample towns, campuses, trading centres and neighbourhoods. Location search includes descendants, so a district/region selection can find sellers in its towns.
 - Product catalogue, keyword/category/location/price/shop filters, cart and WhatsApp product sharing. WhatsApp is not used for checkout.
-- In development, sample showcase products can be added to a separate preview cart to inspect and edit quantities; preview items never enter the real cart or checkout.
+- In development, sample showcase products can be added to a separate practice cart to inspect/edit quantities, compare seeded Lilongwe/Blantyre delivery estimates, and practice checkout. Practice data never enters the real cart, creates orders, or takes payments.
 - Customers manage saved delivery locations in Account. Home displays the selected general area read-only, and checkout uses only the active default address. Addresses referenced by previous orders are archived rather than changed or deleted.
 - One master order per checkout with a private fulfilment order per seller. Checkout calculates and stores seller-specific commission and earnings on the server, locks stock, snapshots items and checks active delivery zones.
 - The delivery charge is the zone fee plus the configured additional-pickup fee for each extra seller; it is split across seller orders for traceable delivery and COD amounts.

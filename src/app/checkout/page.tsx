@@ -2,11 +2,53 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/supabase/server';
 import { formatMwk } from '@/lib/pricing';
+import DemoCheckoutForm from '../demo-checkout-form';
+import { developmentDeliveryAreas, developmentShowcaseProducts } from '../development-showcase';
 
-type SP = { error?: string; updated?: string };
+type SP = { error?: string; updated?: string; demo?: string; item?: string; qty?: string; area?: string };
 
 export default async function Checkout({ searchParams }: { searchParams: Promise<SP> }) {
-  const { error, updated } = await searchParams;
+  const params = await searchParams;
+  if (process.env.NODE_ENV === 'development' && params.demo === '1') {
+    const product = developmentShowcaseProducts.find((item) => item.slug === params.item);
+    const requestedQty = Number(params.qty);
+    const quantity = Number.isSafeInteger(requestedQty) && requestedQty >= 1 && requestedQty <= 100 ? requestedQty : 1;
+    const area = developmentDeliveryAreas.find((item) => item.id === params.area);
+    if (!product || !area) {
+      return (
+        <div className="cart-page">
+          <h1>Practice checkout unavailable</h1>
+          <p className="storefront-alert storefront-alert--error" role="alert">Choose a sample product and delivery area from the practice cart.</p>
+          <Link className="market-hero-cta" href="/">Return to sample products</Link>
+        </div>
+      );
+    }
+    if (area.feeMwk === null) {
+      return (
+        <div className="cart-page">
+          <h1>Delivery not available in this practice area</h1>
+          <p className="storefront-alert">This sample area has no delivery zone. Choose Lilongwe or Blantyre in your practice cart.</p>
+          <Link className="market-hero-cta" href={`/cart?preview=${product.slug}&previewQty=${quantity}&deliveryArea=lilongwe`}>Back to practice cart</Link>
+        </div>
+      );
+    }
+    const productsTotalMwk = product.samplePriceMwk * quantity;
+    const totalMwk = productsTotalMwk + area.feeMwk;
+    return (
+      <DemoCheckoutForm
+        productSlug={product.slug}
+        productName={product.name}
+        quantity={quantity}
+        unitPriceMwk={product.samplePriceMwk}
+        areaId={area.id}
+        areaName={area.name}
+        deliveryFeeMwk={area.feeMwk}
+        productsTotalMwk={productsTotalMwk}
+        totalMwk={totalMwk}
+      />
+    );
+  }
+  const { error, updated } = params;
   const { sb, user } = await requireUser();
   if (!user) redirect('/login?next=%2Fcheckout');
   const airtelEnabled = process.env.AIRTEL_MONEY_CHECKOUT_ENABLED === 'true';

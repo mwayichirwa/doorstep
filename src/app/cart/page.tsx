@@ -3,9 +3,9 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/supabase/server';
 import { formatMwk } from '@/lib/pricing';
-import { developmentShowcaseProducts } from '../development-showcase';
+import { developmentDeliveryAreas, developmentShowcaseProducts } from '../development-showcase';
 
-type CartSearchParams = { error?: string; updated?: string; preview?: string; previewQty?: string };
+type CartSearchParams = { error?: string; updated?: string; preview?: string; previewQty?: string; deliveryArea?: string };
 
 export default async function Cart({ searchParams }: { searchParams: Promise<CartSearchParams> }) {
   const params = await searchParams;
@@ -18,15 +18,20 @@ export default async function Cart({ searchParams }: { searchParams: Promise<Car
     ? requestedPreviewQty
     : 1;
   const { sb, user } = await requireUser();
+  if (!user && !isDemoPreview) redirect('/login?next=%2Fcart');
   const [{ data: items, error: cartError }, { data: addresses, error: addressError }] = await Promise.all([
-    sb.from('cart_items')
-      .select('variant_id,quantity,product_variants(name,price_mwk,stock,products(id,name,status,vendor_id,price_mwk,vendors(id,shop_name,status)))')
-      .eq('user_id', user!.id),
-    sb.from('addresses').select('id')
-      .eq('user_id', user!.id)
-      .eq('is_active', true)
-      .eq('is_default', true)
-      .maybeSingle(),
+    isDemoPreview
+      ? Promise.resolve({ data: [], error: null })
+      : sb.from('cart_items')
+        .select('variant_id,quantity,product_variants(name,price_mwk,stock,products(id,name,status,vendor_id,price_mwk,vendors(id,shop_name,status)))')
+        .eq('user_id', user!.id),
+    isDemoPreview
+      ? Promise.resolve({ data: null, error: null })
+      : sb.from('addresses').select('id')
+        .eq('user_id', user!.id)
+        .eq('is_active', true)
+        .eq('is_default', true)
+        .maybeSingle(),
   ]);
 
   async function setQty(form: FormData) {
@@ -105,6 +110,12 @@ export default async function Cart({ searchParams }: { searchParams: Promise<Car
     zone?: string;
   } | null;
   const subtotal = rows.reduce((total, row) => total + (row.price ?? 0) * row.qty, 0);
+  const selectedDemoArea = developmentDeliveryAreas.find((area) => area.id === params.deliveryArea)
+    ?? developmentDeliveryAreas[0];
+  const demoDeliveryFee = selectedDemoArea.feeMwk;
+  const demoTotal = demoCartProduct
+    ? demoCartProduct.samplePriceMwk * demoCartQty + (demoDeliveryFee ?? 0)
+    : 0;
 
   return (
     <div className="cart-page">
@@ -119,7 +130,7 @@ export default async function Cart({ searchParams }: { searchParams: Promise<Car
 
       {demoCartProduct ? (
         <>
-          <p className="storefront-alert" role="status">Development preview only. This sample item is not saved to your real cart and cannot be checked out.</p>
+          <p className="storefront-alert" role="status">Practice mode · sample prices and delivery estimates only. Nothing here enters your real cart or creates an order.</p>
           <div className="cart-vendor-groups">
             <section className="cart-vendor-group">
               <h2>Sample seller · preview only</h2>
@@ -133,6 +144,7 @@ export default async function Cart({ searchParams }: { searchParams: Promise<Car
                   <strong className="cart-item-subtotal">{formatMwk(demoCartProduct.samplePriceMwk * demoCartQty)}</strong>
                   <form action="/cart" method="get" className="cart-quantity-form">
                     <input type="hidden" name="preview" value={demoCartProduct.slug} />
+                    <input type="hidden" name="deliveryArea" value={selectedDemoArea.id} />
                     <label>
                       <span className="visually-hidden">Quantity for {demoCartProduct.name}</span>
                       <input name="previewQty" type="number" min="1" max="100" defaultValue={demoCartQty} inputMode="numeric" />
@@ -146,13 +158,38 @@ export default async function Cart({ searchParams }: { searchParams: Promise<Car
                 </article>
               </div>
               <p className="cart-vendor-subtotal">Seller subtotal: {formatMwk(demoCartProduct.samplePriceMwk * demoCartQty)}</p>
+              <form action="/cart" method="get" className="demo-delivery-form">
+                <input type="hidden" name="preview" value={demoCartProduct.slug} />
+                <input type="hidden" name="previewQty" value={demoCartQty} />
+                <label htmlFor="demo-delivery-area">Practice delivery area</label>
+                <select id="demo-delivery-area" name="deliveryArea" defaultValue={selectedDemoArea.id}>
+                  {developmentDeliveryAreas.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}
+                </select>
+                <button className="secondary">Check delivery price</button>
+              </form>
             </section>
           </div>
           <section className="cart-total-card" aria-label="Order total preview">
             <h2>Order Summary</h2>
             <p><span>Sample products</span><strong>{formatMwk(demoCartProduct.samplePriceMwk * demoCartQty)}</strong></p>
-            <p className="cart-delivery-note">Delivery and checkout are disabled for sample items.</p>
-            <button className="cart-checkout-button" disabled>Preview only · cannot checkout</button>
+            {demoDeliveryFee !== null ? (
+              <>
+                <p><span>Doorstep delivery · {selectedDemoArea.zone}</span><strong>{formatMwk(demoDeliveryFee)}</strong></p>
+                <p className="cart-grand-total"><span>Estimated total</span><strong>{formatMwk(demoTotal)}</strong></p>
+                <p className="cart-delivery-note">Practice estimate from seeded demo rates, not a live delivery quote.</p>
+                <Link
+                  className="market-hero-cta cart-checkout-button"
+                  href={`/checkout?demo=1&item=${demoCartProduct.slug}&qty=${demoCartQty}&area=${selectedDemoArea.id}`}
+                >
+                  Practice Checkout <span aria-hidden="true">→</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="cart-delivery-note">No delivery zone is configured for {selectedDemoArea.name} in this practice data.</p>
+                <button className="cart-checkout-button" disabled>Choose an available practice area</button>
+              </>
+            )}
           </section>
         </>
       ) : isDemoPreview ? (

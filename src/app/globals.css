@@ -1111,6 +1111,19 @@ body:has(.account-page) .header-search { display: none; }
 .cart-checkout-button { justify-self: start; }
 .cart-checkout-button:disabled { justify-self: stretch; color: #65756a; background: #e3e8e4; cursor: not-allowed; }
 .cart-checkout-button:disabled:hover { transform: none; }
+.demo-delivery-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0.65rem; margin-top: 0.9rem; }
+.demo-delivery-form label { display: grid; gap: 0.25rem; color: #53665a; font-size: 0.75rem; font-weight: 700; }
+.demo-delivery-form select { min-height: 40px; }
+.demo-checkout-form { display: grid; gap: 1rem; }
+.demo-checkout-form > .storefront-alert { margin: 0; }
+.demo-checkout-form .checkout-address-card { max-width: none; gap: 0.65rem; }
+.demo-checkout-form .checkout-address-card h2 { margin: 0; color: var(--green-950); font-size: 1rem; }
+.demo-checkout-form .checkout-address-card > p { margin: 0; color: #53665a; font-size: 0.82rem; }
+.demo-checkout-form .checkout-address-card > label { display: grid; gap: 0.25rem; color: #53665a; font-size: 0.76rem; font-weight: 650; }
+.demo-checkout-form .demo-payment-option { display: flex; align-items: center; gap: 0.5rem; color: #53665a; font-size: 0.82rem; }
+.demo-checkout-form .demo-payment-option input { width: auto; min-height: 0; accent-color: var(--green-700); }
+.demo-checkout-complete { padding: 1.4rem; }
+.demo-checkout-complete p { margin: 0; color: var(--green-900); font-weight: 750; }
 @keyframes loading-shimmer { to { background-position: -200% 0; } }
 
 @media (max-width: 1100px) {
@@ -1196,6 +1209,8 @@ body:has(.account-page) .header-search { display: none; }
   .cart-item-subtotal { grid-column: 2; grid-row: 1; }
   .cart-quantity-form { grid-column: 1; }
   .cart-item > form:last-child { grid-column: 2; grid-row: 2; justify-self: end; }
+  .demo-delivery-form { grid-template-columns: 1fr; }
+  .demo-delivery-form button { justify-self: start; }
 }
 @media (max-width: 420px) {
   .page-main { width: min(100% - 1.2rem, 400px); }
