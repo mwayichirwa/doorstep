@@ -1,0 +1,19 @@
+{
+  "name": "DOORSTEP Malawi",
+  "short_name": "DOORSTEP",
+  "description": "Shop from verified vendors across Malawi.",
+  "lang": "en-MW",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#14803c",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
