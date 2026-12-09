@@ -275,7 +275,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <label>Full name<input name="full_name" autoComplete="name" defaultValue={profile?.full_name ?? ''} required /></label>
           <label>Email address<input value={user.email ?? ''} readOnly aria-describedby="account-email-note" /></label>
           <small id="account-email-note">To change your email, contact DOORSTEP support.</small>
-          <label>Phone number<input name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={profile?.phone ?? ''} /></label>
+          <label>Phone number (private)<input name="phone" type="tel" inputMode="tel" autoComplete="tel" aria-describedby="profile-phone-note" defaultValue={profile?.phone ?? ''} /></label>
+          <small id="profile-phone-note">This number is private to your account. Sellers can add a separate public number in My Shop.</small>
           <button type="submit">Save profile</button>
         </form>
         <form action={updateAvatar} className="account-avatar-form">

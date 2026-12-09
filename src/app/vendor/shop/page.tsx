@@ -2,9 +2,10 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/supabase/server';
 import { formatMwk } from '@/lib/pricing';
+import { normalizeMalawiContactPhone } from '@/lib/phone';
 
-export default async function ShopPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function ShopPage({ searchParams }: { searchParams: Promise<{ error?: string; contact_saved?: string }> }) {
+  const { error, contact_saved: contactSaved } = await searchParams;
   const { sb, user } = await requireUser();
   const { data: shop } = await sb.from('vendors').select('*').eq('owner_id', user!.id).maybeSingle();
   const [{ data: locations }, { data: categories }] = await Promise.all([
@@ -31,6 +32,31 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       if (!up.error) await sb.from('vendor_documents').insert({ vendor_id: v.id, doc_type: String(form.get('doc_type')), storage_path: path });
     }
     revalidatePath('/vendor/shop');
+  }
+
+  async function updateShopContact(form: FormData) {
+    'use server';
+    const { sb, user } = await requireUser();
+    if (!user) redirect('/login?next=%2Fvendor%2Fshop');
+    const vendorId = Number(form.get('vendor'));
+    const inputPhone = String(form.get('contact_phone') ?? '').trim();
+    const contactPhone = normalizeMalawiContactPhone(inputPhone);
+    if (!Number.isSafeInteger(vendorId) || vendorId < 1) redirect('/vendor/shop?error=Invalid%20shop');
+    if (inputPhone && !contactPhone) {
+      redirect('/vendor/shop?error=Enter%20a%20Malawi%20number%20like%20099%20123%204567%20or%20%2B265%2099%20123%204567');
+    }
+    const { data: updatedShop, error } = await sb.from('vendors')
+      .update({ contact_phone: contactPhone })
+      .eq('id', vendorId)
+      .eq('owner_id', user.id)
+      .select('id')
+      .maybeSingle();
+    if (error || !updatedShop) {
+      redirect(`/vendor/shop?error=${encodeURIComponent(error?.message ?? 'Could not update shop contact number')}`);
+    }
+    revalidatePath('/vendor/shop');
+    revalidatePath('/shop/[slug]', 'page');
+    redirect('/vendor/shop?contact_saved=1');
   }
 
   async function addProduct(form: FormData) {
@@ -78,6 +104,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <>
       <h1>{shop.shop_name}</h1>
       {error && <p className="error">{error}</p>}
+      {contactSaved && <p className="storefront-alert" role="status">Your public shop contact number was updated.</p>}
       {shop.is_local_test && (
         <p className="notice" role="status">LOCAL TEST ONLY: seller approval is simulated. This shop is not a real verified seller.</p>
       )}
@@ -87,6 +114,27 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         {shop.status === 'rejected' && ` — ${shop.rejection_reason ?? ''}`}
         {shop.status === 'suspended' && ' — contact DOORSTEP support.'}
       </p>
+      <section className="vendor-contact-section" aria-labelledby="vendor-contact-heading">
+        <h2 id="vendor-contact-heading">Public shop contact</h2>
+        <p>Customers can call or WhatsApp this number from your approved public shop profile. Your personal profile number stays private.</p>
+        <form action={updateShopContact} className="vendor-contact-form">
+          <input type="hidden" name="vendor" value={shop.id} />
+          <label>
+            Phone number
+            <input
+              name="contact_phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={24}
+              placeholder="099 123 4567 or +265 99 123 4567"
+              defaultValue={shop.contact_phone ?? ''}
+            />
+          </label>
+          <small>Leave blank to hide contact buttons. Only Malawi numbers are supported.</small>
+          <button type="submit">Save contact number</button>
+        </form>
+      </section>
       {shop.status === 'approved' && (
         <>
           <h2>Add a product</h2>

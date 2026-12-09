@@ -919,6 +919,20 @@ body:has(.account-page) .header-search { display: none; }
 .shop-page-heading .market-product-location { margin-top: 0.25rem; }
 .shop-description { max-width: 650px; margin: 0.65rem 0 0; color: #63736a; font-size: 0.9rem; }
 .shop-page-heading > .shop-verified { margin-left: auto; align-self: flex-start; padding: 0.45rem 0.65rem; border-radius: 999px; background: #edf6ef; }
+.vendor-contact-section { display: grid; max-width: 720px; gap: 0.55rem; margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: #f8faf8; }
+.vendor-contact-section h2, .vendor-contact-section p { margin: 0; }
+.vendor-contact-section h2 { color: var(--green-950); font-size: 1rem; }
+.vendor-contact-section p, .vendor-contact-form small { color: #53665a; font-size: 0.78rem; }
+.vendor-contact-form { display: grid; max-width: 480px; gap: 0.55rem; }
+.vendor-contact-form label { display: grid; gap: 0.25rem; font-size: 0.8rem; font-weight: 650; }
+.vendor-contact-form input { min-height: 42px; }
+.vendor-contact-form button { justify-self: start; min-height: 40px; }
+.shop-contact-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin: 1rem 0; padding: 0.9rem 1rem; border: 1px solid #dfe9df; border-radius: 14px; background: #f8faf8; }
+.shop-contact-panel > div { display: grid; flex: 1 1 180px; gap: 0.1rem; }
+.shop-contact-panel strong { color: var(--green-950); font-size: 0.84rem; }
+.shop-contact-panel span { color: #53665a; font-size: 0.78rem; }
+.shop-contact-panel a { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; padding: 0.45rem 0.8rem; border-radius: 9px; color: #fff; background: #168a3b; font-size: 0.76rem; font-weight: 700; text-decoration: none; }
+.shop-contact-panel a:hover { background: var(--green-800); }
 .wishlist-empty { min-height: 280px; justify-content: center; }
 .wishlist-empty h1 { margin: 0; color: #12392d; font-size: 1.8rem; }
 .wishlist-empty p { margin: 0.2rem 0 0.8rem; color: #6c7971; }

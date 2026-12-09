@@ -13,7 +13,7 @@ export default async function ShopPage({
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const { sb, user } = await requireUser();
   const { data: shop } = await sb.from('vendors')
-    .select('id,shop_name,description,slug,is_local_test,locations(name)')
+    .select('id,shop_name,description,slug,is_local_test,contact_phone,locations(name)')
     .eq('slug', slug)
     .eq('status', 'approved')
     .maybeSingle();
@@ -31,6 +31,8 @@ export default async function ShopPage({
       : Promise.resolve({ data: [] }),
   ]);
   const shopLocation = Array.isArray(shop.locations) ? shop.locations[0] : shop.locations;
+  const contactPhone = typeof shop.contact_phone === 'string' ? shop.contact_phone : null;
+  const whatsappNumber = contactPhone?.replace(/\D/g, '');
   const savedIds = new Set((savedItems ?? []).map((item) => item.product_id));
 
   async function addFromShop(formData: FormData) {
@@ -61,6 +63,22 @@ export default async function ShopPage({
           ? <span className="shop-verified shop-verified--test">Local test · not verified</span>
           : <span className="shop-verified"><span aria-hidden="true">✓</span> Approved</span>}
       </header>
+      {!shop.is_local_test && contactPhone && whatsappNumber && (
+        <section className="shop-contact-panel" aria-label="Contact this shop">
+          <div>
+            <strong>Contact {shop.shop_name}</strong>
+            <span>{contactPhone}</span>
+          </div>
+          <a href={`tel:${contactPhone}`}>Call shop</a>
+          <a
+            href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello, I found ${shop.shop_name} on DOORSTEP.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            WhatsApp
+          </a>
+        </section>
+      )}
       <section className="market-section" aria-labelledby="shop-products-heading">
         <div className="section-heading">
           <div><p className="eyebrow">From this shop</p><h2 id="shop-products-heading">Products</h2></div>
