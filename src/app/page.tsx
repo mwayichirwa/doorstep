@@ -384,6 +384,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
             {developmentShowcaseProducts.map((product) => (
               <ShowcaseProductCard
                 key={product.name}
+                slug={product.slug}
                 name={product.name}
                 category={product.category}
                 samplePriceMwk={product.samplePriceMwk}

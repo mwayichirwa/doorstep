@@ -72,11 +72,13 @@ export function ProductCard({
 }
 
 export function ShowcaseProductCard({
+  slug,
   name,
   category,
   samplePriceMwk,
   imageUrl,
 }: {
+  slug: string;
   name: string;
   category: string;
   samplePriceMwk: number;
@@ -100,7 +102,11 @@ export function ShowcaseProductCard({
           <strong>{formatMwk(samplePriceMwk)}</strong>
           <span>Sample price</span>
         </div>
-        <button type="button" className="showcase-preview-button" disabled>Preview only · not for sale</button>
+        <form action="/cart" method="get" className="showcase-preview-form">
+          <input type="hidden" name="preview" value={slug} />
+          <input type="hidden" name="previewQty" value="1" />
+          <button type="submit" className="showcase-preview-button">Add sample to cart</button>
+        </form>
       </div>
     </article>
   );

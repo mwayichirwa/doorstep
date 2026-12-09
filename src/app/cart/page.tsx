@@ -3,11 +3,20 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/supabase/server';
 import { formatMwk } from '@/lib/pricing';
+import { developmentShowcaseProducts } from '../development-showcase';
 
-type CartSearchParams = { error?: string; updated?: string };
+type CartSearchParams = { error?: string; updated?: string; preview?: string; previewQty?: string };
 
 export default async function Cart({ searchParams }: { searchParams: Promise<CartSearchParams> }) {
   const params = await searchParams;
+  const isDemoPreview = process.env.NODE_ENV === 'development' && typeof params.preview === 'string';
+  const demoCartProduct = isDemoPreview
+    ? developmentShowcaseProducts.find((product) => product.slug === params.preview)
+    : undefined;
+  const requestedPreviewQty = Number(params.previewQty);
+  const demoCartQty = Number.isSafeInteger(requestedPreviewQty) && requestedPreviewQty >= 1 && requestedPreviewQty <= 100
+    ? requestedPreviewQty
+    : 1;
   const { sb, user } = await requireUser();
   const [{ data: items, error: cartError }, { data: addresses, error: addressError }] = await Promise.all([
     sb.from('cart_items')
@@ -105,10 +114,54 @@ export default async function Cart({ searchParams }: { searchParams: Promise<Car
       </header>
       {params.error && <p className="storefront-alert storefront-alert--error" role="alert">{params.error}</p>}
       {params.updated && <p className="storefront-alert" role="status">Your cart was updated.</p>}
-      {cartError && <p className="storefront-alert storefront-alert--error" role="alert">Your cart could not be loaded. Please refresh the page.</p>}
-      {addressError && <p className="storefront-alert storefront-alert--error" role="alert">Saved delivery addresses could not be loaded; delivery charges will be shown at checkout.</p>}
+      {!isDemoPreview && cartError && <p className="storefront-alert storefront-alert--error" role="alert">Your cart could not be loaded. Please refresh the page.</p>}
+      {!isDemoPreview && addressError && <p className="storefront-alert storefront-alert--error" role="alert">Saved delivery addresses could not be loaded; delivery charges will be shown at checkout.</p>}
 
-      {!cartError && rows.length === 0 ? (
+      {demoCartProduct ? (
+        <>
+          <p className="storefront-alert" role="status">Development preview only. This sample item is not saved to your real cart and cannot be checked out.</p>
+          <div className="cart-vendor-groups">
+            <section className="cart-vendor-group">
+              <h2>Sample seller · preview only</h2>
+              <div className="cart-items-list">
+                <article className="cart-item">
+                  <div className="cart-item-copy">
+                    <strong>{demoCartProduct.name}</strong>
+                    <span>{demoCartProduct.category}</span>
+                    <small>{formatMwk(demoCartProduct.samplePriceMwk)} each</small>
+                  </div>
+                  <strong className="cart-item-subtotal">{formatMwk(demoCartProduct.samplePriceMwk * demoCartQty)}</strong>
+                  <form action="/cart" method="get" className="cart-quantity-form">
+                    <input type="hidden" name="preview" value={demoCartProduct.slug} />
+                    <label>
+                      <span className="visually-hidden">Quantity for {demoCartProduct.name}</span>
+                      <input name="previewQty" type="number" min="1" max="100" defaultValue={demoCartQty} inputMode="numeric" />
+                    </label>
+                    <button className="secondary">Update</button>
+                  </form>
+                  <form action="/cart" method="get">
+                    <input type="hidden" name="preview" value="clear" />
+                    <button type="submit" className="cart-remove-button">Remove</button>
+                  </form>
+                </article>
+              </div>
+              <p className="cart-vendor-subtotal">Seller subtotal: {formatMwk(demoCartProduct.samplePriceMwk * demoCartQty)}</p>
+            </section>
+          </div>
+          <section className="cart-total-card" aria-label="Order total preview">
+            <h2>Order Summary</h2>
+            <p><span>Sample products</span><strong>{formatMwk(demoCartProduct.samplePriceMwk * demoCartQty)}</strong></p>
+            <p className="cart-delivery-note">Delivery and checkout are disabled for sample items.</p>
+            <button className="cart-checkout-button" disabled>Preview only · cannot checkout</button>
+          </section>
+        </>
+      ) : isDemoPreview ? (
+        <div className="market-empty">
+          <strong>Preview cart is empty.</strong>
+          <span>This preview never changes your real cart.</span>
+          <Link className="market-hero-cta" href="/#popular-products">Browse sample products</Link>
+        </div>
+      ) : !cartError && rows.length === 0 ? (
         <div className="market-empty">
           <strong>Your cart is empty.</strong>
           <span>Browse products from approved local sellers and add them here.</span>
