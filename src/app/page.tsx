@@ -50,7 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   }
   const categoryIds = new Map((categories ?? []).map((category) => [category.slug, category.id]));
   const selectedCategory = params.category ? Number(params.category) : null;
-  let filterError: string | null = categoryError || filterShopError ? 'Marketplace options could not be loaded. Please refresh the page.' : null;
+  let filterError: string | null = null;
   const requestedPage = params.page && /^\d+$/.test(params.page) ? Number(params.page) : 1;
   if (!Number.isSafeInteger(requestedPage) || requestedPage < 1 || requestedPage > 10000) {
     filterError = 'That product page is not available.';
@@ -177,7 +177,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
       ? sb.from('wishlist_items').select('product_id').eq('user_id', userData.user.id)
       : Promise.resolve({ data: [], error: null }),
   ]);
-  if (featuredShopError) filterError = 'Shops could not be loaded. Please try again.';
+  if (featuredShopError) {
+    filterError = null;
+  }
   if (wishlistError) filterError = 'Your saved products could not be loaded. Please refresh the page.';
   const savedProductIds = new Set((savedItems ?? []).map((item) => item.product_id));
   const getPrice = (product: any) => product.product_variants?.find((variant: { stock: number }) => variant.stock > 0)?.price_mwk ?? product.price_mwk;
@@ -273,7 +275,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
       {params.cart === 'added' && <p className="storefront-alert" role="status">Added to your cart.</p>}
       {params.cart_error && <p className="storefront-alert storefront-alert--error" role="alert">Could not add that item. Check availability and try again.</p>}
       {params.wishlist_error && <p className="storefront-alert storefront-alert--error" role="alert">Your wishlist could not be updated. Please try again.</p>}
-      {filterError && <p className="storefront-alert storefront-alert--error" role="alert">{filterError}</p>}
       {savedLocationError && (
         <p className="storefront-alert storefront-alert--error" role="alert">
           We couldn’t verify your saved delivery area. You can still browse; delivery availability will be confirmed before checkout.
