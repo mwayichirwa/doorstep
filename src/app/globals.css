@@ -635,7 +635,13 @@ body:has(.account-page) .header-search { display: none; }
   font-size: 1.35rem;
 }
 .header-icon-link:hover, .account-icon-link:hover { background: var(--green-50); }
-.notification-link > svg { width: 18px; height: 18px; }
+.notification-link > svg, .wishlist-link > svg { width: 20px; height: 20px; }
+.wishlist-link { color: #d33f58; }
+.wishlist-link:hover { background: #fff1f3; }
+.account-icon-link { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.01em; }
+.account-icon-link > svg { width: 20px; height: 20px; }
+.account-icon-link--initials { color: #fff; background: #168a3b; border-color: #168a3b; }
+.account-icon-link--initials:hover { color: #fff; background: #116d30; }
 .notification-count {
   position: absolute;
   top: -5px;
@@ -653,7 +659,7 @@ body:has(.account-page) .header-search { display: none; }
   font-weight: 800;
 }
 .cart-link { gap: 0.35rem; font-size: 0.8rem; }
-.cart-icon { font-size: 1.3rem; }
+.cart-icon { width: 23px; height: 23px; }
 .cart-count {
   display: grid;
   min-width: 19px;
@@ -1169,7 +1175,8 @@ body:has(.account-page) .header-search { display: none; }
   }
   .mobile-navigation a { display: grid; justify-items: center; gap: 0.12rem; color: #7a867e; text-decoration: none; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; }
   .mobile-navigation a.is-active { color: #075B3A; }
-  .mobile-nav-icon { position: relative; display: grid; width: 29px; height: 26px; place-items: center; border-radius: 10px; font-size: 1.3rem; line-height: 1; }
+  .mobile-nav-icon { position: relative; display: grid; width: 29px; height: 26px; place-items: center; border-radius: 10px; font-size: 0.72rem; font-weight: 850; line-height: 1; }
+  .mobile-cart-icon, .mobile-profile-icon { width: 22px; height: 22px; }
   .mobile-navigation a.is-active .mobile-nav-icon { background: #e8f3eb; }
   .mobile-nav-badge { position: absolute; top: -4px; right: -9px; display: grid; min-width: 16px; height: 16px; place-items: center; padding: 0 3px; border: 1px solid #fff; border-radius: 99px; color: #fff; background: #d84049; font-size: 0.55rem; font-weight: 800; }
   .recent-order-grid { grid-template-columns: 1fr; }
