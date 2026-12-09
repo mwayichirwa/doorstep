@@ -7,12 +7,24 @@ import PwaRegister from './pwa-register';
 import MobileNavigation from './mobile-navigation';
 import HeaderSearch from './header-search';
 
+function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M21 11h7a13 13 0 0 1 0 26h-7" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+        <path d="M9 19h15M6 24h18M9 29h15" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        <path d="m18 18 7 6-7 6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
 export const metadata: Metadata = {
   title: 'DOORSTEP | Malawi’s Local Marketplace',
   description: 'Shop from verified vendors across Malawi and get delivery through DOORSTEP.',
   manifest: '/manifest.webmanifest',
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#075B3A' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#168a3b' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { sb, user } = await requireUser();
@@ -46,8 +58,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="site-header">
           <div className="header-inner">
             <Link href="/" className="brand">
-              <span className="brand-mark" aria-hidden="true">D</span>
-              <span className="brand-wordmark">DOORSTEP<small>THE MALAWI MARKETPLACE</small></span>
+              <BrandMark />
+              <span className="brand-wordmark">Doorstep<small>DELIVERY &amp; MARKETPLACE</small></span>
             </Link>
             <Suspense fallback={<div className="header-search header-search--loading" aria-hidden="true" />}>
               <HeaderSearch
@@ -73,7 +85,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <footer className="site-footer">
           <div className="footer-inner footer-inner--market">
             <div className="footer-about">
-              <Link href="/" className="footer-brand"><span className="brand-mark" aria-hidden="true">D</span><span>DOORSTEP</span></Link>
+              <Link href="/" className="footer-brand"><BrandMark /><span>Doorstep</span></Link>
               <p>Discover products from trusted local sellers across Malawi.</p>
             </div>
             <div className="footer-links">
