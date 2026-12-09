@@ -10,7 +10,7 @@ export default async function AdminOperations({ searchParams }: { searchParams: 
   const { error, notice } = await searchParams;
   const { sb, user } = await requireUser();
   const results = await Promise.all([
-    sb.from('rider_profiles').select('user_id,status,availability,vehicle_details,rejection_reason,created_at,profiles(full_name,phone),locations(name),id_document_path')
+    sb.from('rider_profiles').select('user_id,status,is_local_test,availability,vehicle_details,rejection_reason,created_at,profiles(full_name,phone),locations(name),id_document_path')
       .order('created_at', { ascending: false }),
     sb.from('locations').select('id,name,kind').in('kind', ['district', 'city', 'trading_centre', 'campus']).order('name'),
     sb.from('delivery_zones').select('id,name,status,delivery_fee_mwk,extra_pickup_fee_mwk,delivery_partner_earnings_mwk,delivery_zone_locations(location_id,locations(name))')
@@ -214,7 +214,7 @@ export default async function AdminOperations({ searchParams }: { searchParams: 
         const location = Array.isArray(rider.locations) ? rider.locations[0] : rider.locations;
         return (
           <section key={rider.user_id} className="card" style={{ marginBottom: 10 }}>
-            <strong>{profile?.full_name ?? rider.user_id}</strong> · {rider.status}
+            <strong>{profile?.full_name ?? rider.user_id}</strong> · {rider.is_local_test ? 'Local test · not verified (simulated approval)' : rider.status}
             <p>{profile?.phone ?? 'No phone'} · {location?.name} · {rider.vehicle_details}</p>
             {documentUrls.get(rider.user_id) && (
               <p><a href={documentUrls.get(rider.user_id)} target="_blank" rel="noopener noreferrer">View private ID document</a></p>

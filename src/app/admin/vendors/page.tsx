@@ -8,7 +8,7 @@ export default async function AdminVendors() {
   const { sb } = await requireUser();
   const { data: vendors } = await sb
     .from('vendors')
-    .select('id,shop_name,status,description,created_at,vendor_documents(id,doc_type,storage_path)')
+    .select('id,shop_name,status,is_local_test,description,created_at,vendor_documents(id,doc_type,storage_path)')
     .order('created_at', { ascending: false });
 
   // Short-lived signed links so private documents are never publicly addressable.
@@ -35,7 +35,7 @@ export default async function AdminVendors() {
       <h1>Vendor verification</h1>
       {vendors?.map((v) => (
         <div key={v.id} className="card" style={{ marginBottom: 12 }}>
-          <strong>{v.shop_name}</strong> · {v.status}
+          <strong>{v.shop_name}</strong> · {v.is_local_test ? 'Local test · not verified (simulated approval)' : v.status}
           <p className="muted">{v.description}</p>
           {v.vendor_documents?.map((d) => (
             <div key={d.id}>{docLinks.get(d.storage_path) ? <a href={docLinks.get(d.storage_path)} target="_blank" rel="noopener noreferrer">{d.doc_type}</a> : d.doc_type}</div>

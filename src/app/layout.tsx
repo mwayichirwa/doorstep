@@ -1,28 +1,47 @@
 import './globals.css';
+import { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { requireUser } from '@/lib/supabase/server';
 import PwaRegister from './pwa-register';
+import MobileNavigation from './mobile-navigation';
+import HeaderSearch from './header-search';
 
 export const metadata: Metadata = {
-  title: 'DOORSTEP',
+  title: 'DOORSTEP | Malawi’s Local Marketplace',
   description: 'Shop from verified vendors across Malawi and get delivery through DOORSTEP.',
   manifest: '/manifest.webmanifest',
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#14803c' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#075B3A' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { sb, user } = await requireUser();
-  let roles: string[] = [];
-  if (user) {
-    const { data } = await sb.from('user_roles').select('role').eq('user_id', user.id);
-    roles = (data ?? []).map((r) => r.role);
-  }
+  const [{ data: defaultAddress, error: addressError }, { data: cartItems }, { count: unreadCount }] = await Promise.all([
+    user
+      ? sb.from('addresses').select('location_id,locations(name)')
+        .eq('user_id', user.id).eq('is_active', true).eq('is_default', true).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+    user ? sb.from('cart_items').select('quantity').eq('user_id', user.id) : Promise.resolve({ data: [] }),
+    user ? sb.from('user_notifications').select('id', { count: 'exact', head: true }).eq('recipient_id', user.id).is('read_at', null) : Promise.resolve({ count: 0 }),
+  ]);
+  const savedLocation = Array.isArray(defaultAddress?.locations) ? defaultAddress.locations[0] : defaultAddress?.locations;
+  const { data: zoneId, error: zoneError } = user && defaultAddress && !addressError
+    ? await sb.rpc('zone_for_location', { p_location: defaultAddress.location_id })
+    : { data: null, error: null };
+  const locationStatus = addressError || zoneError
+    ? 'error'
+    : !defaultAddress
+      ? 'unset'
+      : zoneId
+        ? 'active'
+        : 'inactive';
+  const cartCount = (cartItems ?? []).reduce((total, item) => total + item.quantity, 0);
+  const notificationsCount = unreadCount ?? 0;
   return (
     <html lang="en">
       <body>
         <div className="announcement-bar">
-          <div className="announcement-inner"><span>Made for Malawi, delivered with care</span><span className="announcement-detail">Discover local shops from every corner of the country</span></div>
+          <div className="announcement-inner"><span>Made for Malawi, delivered with care</span><span className="announcement-detail">Delivery is available in active delivery zones</span></div>
         </div>
         <header className="site-header">
           <div className="header-inner">
@@ -30,35 +49,41 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <span className="brand-mark" aria-hidden="true">D</span>
               <span className="brand-wordmark">DOORSTEP<small>THE MALAWI MARKETPLACE</small></span>
             </Link>
-            <nav className="primary-nav" aria-label="Main navigation">
-              <Link href="/" className="nav-link">Discover</Link>
-              {user && <Link href="/vendor/shop" className="nav-link">{roles.includes('vendor') ? 'My shop' : 'Sell with us'}</Link>}
-              {roles.includes('vendor') && <Link href="/vendor/orders" className="nav-link">Shop orders</Link>}
-              {user && <Link href="/rider" className="nav-link">{roles.includes('rider') ? 'Rider dashboard' : 'Deliver with us'}</Link>}
-              {roles.includes('admin') && <Link href="/admin/vendors" className="nav-link">Admin vendors</Link>}
-              {roles.includes('admin') && <Link href="/admin/operations" className="nav-link">Operations</Link>}
-            </nav>
+            <Suspense fallback={<div className="header-search header-search--loading" aria-hidden="true" />}>
+              <HeaderSearch
+                locationName={savedLocation?.name ?? null}
+                locationStatus={locationStatus}
+              />
+            </Suspense>
             <div className="header-actions">
-              {user && <Link href="/orders" className="orders-link">My orders</Link>}
-              <Link href="/cart" className="cart-link"><span aria-hidden="true">🛒</span><span>Cart</span></Link>
-              <span className="account-action">
-            {user ? (
-                  <form action="/auth/signout" method="post"><button className="sign-out-button">Sign out</button></form>
-            ) : (
-                  <Link href="/login" className="sign-in-button">Sign in</Link>
-            )}
-              </span>
+              <Link href={user ? '/account#notifications' : '/login?next=%2Faccount%23notifications'} className="header-icon-link notification-link" aria-label={notificationsCount ? `${notificationsCount} unread notifications` : 'Notifications'}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                  <path d="M10 21h4" />
+                </svg>
+                {notificationsCount > 0 && <span className="notification-count">{notificationsCount > 99 ? '99+' : notificationsCount}</span>}
+              </Link>
+              <Link href="/wishlist" className="header-icon-link" aria-label="Wishlist"><span aria-hidden="true">♡</span></Link>
+              <Link href="/cart" className="cart-link"><span className="cart-icon" aria-hidden="true">▢</span><span>Cart</span>{cartCount > 0 && <span className="cart-count">{cartCount > 99 ? '99+' : cartCount}</span>}</Link>
+              <Link href="/account" className="account-icon-link" aria-label={user ? 'Your account' : 'Sign in'}><span aria-hidden="true">◉</span></Link>
             </div>
           </div>
         </header>
         <main className="page-main">{children}</main>
         <footer className="site-footer">
-          <div className="footer-inner">
-            <Link href="/" className="footer-brand"><span className="brand-mark" aria-hidden="true">D</span><span>DOORSTEP</span></Link>
-            <p>Good things, closer to home. A marketplace made for Malawi.</p>
-            <span className="footer-country">Proudly connecting Malawi <span aria-hidden="true">🇲🇼</span></span>
+          <div className="footer-inner footer-inner--market">
+            <div className="footer-about">
+              <Link href="/" className="footer-brand"><span className="brand-mark" aria-hidden="true">D</span><span>DOORSTEP</span></Link>
+              <p>Discover products from trusted local sellers across Malawi.</p>
+            </div>
+            <div className="footer-links">
+              <div><strong>DOORSTEP</strong><Link href="/about#about-us">About Us</Link><Link href="/about#contact-us">Contact Us</Link><Link href="/about#help-centre">Help Centre</Link><Link href="/about#returns">Returns and Refunds</Link></div>
+              <div><strong>Information</strong><Link href="/about#privacy-policy">Privacy Policy</Link><Link href="/about#terms">Terms and Conditions</Link><Link href={user ? '/vendor/shop' : '/login?next=%2Fvendor%2Fshop'}>Become a Seller</Link><Link href="/rider">Become a Delivery Partner</Link></div>
+            </div>
+            <span className="footer-country">Proudly connecting Malawi</span>
           </div>
         </footer>
+        <MobileNavigation cartCount={cartCount} />
         <PwaRegister />
       </body>
     </html>

@@ -1,5 +1,7 @@
-import { createServerClient } from '@supabase/ssr';
+import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import type { User } from '@supabase/supabase-js';
+import { DEVELOPMENT_LOGIN_COOKIE, isDevelopmentLoginBypassEnabled } from './local-test';
 
 /** Server-side Supabase client bound to the signed-in user's session. RLS applies to every query. */
 export async function supabaseServer() {
@@ -7,7 +9,7 @@ export async function supabaseServer() {
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
       getAll: () => store.getAll(),
-      setAll: (list) => {
+      setAll: (list: { name: string; value: string; options: CookieOptions }[]) => {
         try {
           list.forEach(({ name, value, options }) => store.set(name, value, options));
         } catch {
@@ -21,7 +23,27 @@ export async function supabaseServer() {
 export async function requireUser() {
   const sb = await supabaseServer();
   const { data } = await sb.auth.getUser();
-  return { sb, user: data.user };
+  if (data.user) return { sb, user: data.user };
+
+  if (isDevelopmentLoginBypassEnabled()) {
+    const store = await cookies();
+    const bypassEmail = store.get(DEVELOPMENT_LOGIN_COOKIE)?.value;
+    if (bypassEmail) {
+      const bypassUser = {
+        id: '00000000-0000-4000-8000-000000000001',
+        aud: 'authenticated',
+        role: 'authenticated',
+        email: bypassEmail,
+        app_metadata: {},
+        user_metadata: { full_name: 'DOORSTEP Test Buyer' },
+        identities: [],
+        created_at: new Date(0).toISOString(),
+      } as User;
+      return { sb, user: bypassUser };
+    }
+  }
+
+  return { sb, user: null };
 }
 
 export async function hasRole(role: 'buyer' | 'vendor' | 'rider' | 'admin') {

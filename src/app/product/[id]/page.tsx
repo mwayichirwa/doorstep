@@ -8,7 +8,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const sb = await supabaseServer();
   const { data: p } = await sb
     .from('products')
-    .select('id,name,description,price_mwk,image_urls,vendors(id,shop_name,slug),product_variants(id,name,price_mwk,stock)')
+    .select('id,name,description,price_mwk,image_urls,vendors(id,shop_name,slug,is_local_test),product_variants(id,name,price_mwk,stock)')
     .eq('id', Number(id))
     .maybeSingle();
   if (!p) notFound();
@@ -40,7 +40,10 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
       )}
       <p className="price">{formatMwk(p.price_mwk)}</p>
       <p>{p.description}</p>
-      <p className="muted">Sold by {vendor?.shop_name}</p>
+      <p className="muted">
+        Sold by {vendor?.shop_name}
+        {vendor?.is_local_test && <strong className="shop-verified shop-verified--test"> · local test, not verified</strong>}
+      </p>
       <form action={addToCart} className="inline">
         <select name="variant" required>
           {p.product_variants?.map((v) => (

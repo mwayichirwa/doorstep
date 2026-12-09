@@ -78,8 +78,11 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <>
       <h1>{shop.shop_name}</h1>
       {error && <p className="error">{error}</p>}
+      {shop.is_local_test && (
+        <p className="notice" role="status">LOCAL TEST ONLY: seller approval is simulated. This shop is not a real verified seller.</p>
+      )}
       <p className="notice">
-        Status: <strong>{shop.status}</strong>
+        Status: <strong>{shop.is_local_test ? 'local test · not verified' : shop.status}</strong>
         {shop.status === 'pending' && ' — an administrator is reviewing your documents.'}
         {shop.status === 'rejected' && ` — ${shop.rejection_reason ?? ''}`}
         {shop.status === 'suspended' && ' — contact DOORSTEP support.'}

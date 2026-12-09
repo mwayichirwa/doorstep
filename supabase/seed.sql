@@ -45,7 +45,8 @@ select setval(pg_get_serial_sequence('locations','id'), (select max(id) from loc
 
 insert into categories(name, slug) values
   ('Groceries', 'groceries'), ('Electronics', 'electronics'), ('Fashion', 'fashion'),
-  ('Home & Living', 'home-living'), ('Health & Beauty', 'health-beauty');
+  ('Home & Living', 'home-living'), ('Health & Beauty', 'health-beauty')
+on conflict (slug) do nothing;
 
 -- Zones start suspended; an admin activates them. Fees are in MWK and editable by admins.
 insert into delivery_zones(id, name, status, delivery_fee_mwk, extra_pickup_fee_mwk) overriding system value values

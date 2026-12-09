@@ -1,47 +1,49 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/supabase/server';
 import { formatMwk } from '@/lib/pricing';
 
-type SP = { address?: string; error?: string };
+type SP = { error?: string; updated?: string };
 
 export default async function Checkout({ searchParams }: { searchParams: Promise<SP> }) {
-  const { address, error } = await searchParams;
+  const { error, updated } = await searchParams;
   const { sb, user } = await requireUser();
+  if (!user) redirect('/login?next=%2Fcheckout');
   const airtelEnabled = process.env.AIRTEL_MONEY_CHECKOUT_ENABLED === 'true';
   const mpambaEnabled = process.env.TNM_MPAMBA_CHECKOUT_ENABLED === 'true';
 
-  const [{ data: addresses }, { data: locations }] = await Promise.all([
-    sb.from('addresses').select('id,label,line,locations(name)').eq('user_id', user!.id).order('id'),
-    sb.from('locations').select('id,name,kind')
-      .in('kind', ['district', 'city', 'trading_centre', 'campus', 'neighbourhood']).order('name'),
-  ]);
-  const selected = Number(address ?? addresses?.[0]?.id ?? 0);
-  const preview = selected ? (await sb.rpc('checkout_preview', { p_address: selected })).data : null;
-
-  async function addAddress(form: FormData) {
-    'use server';
-    const { sb, user } = await requireUser();
-    const { data } = await sb.from('addresses').insert({
-      user_id: user!.id,
-      location_id: Number(form.get('location')),
-      line: String(form.get('line')).trim(),
-      phone: String(form.get('phone')).trim(),
-    }).select('id').single();
-    redirect(`/checkout?address=${data?.id ?? ''}`);
-  }
+  const { data: address, error: addressError } = await sb.from('addresses')
+    .select('id,label,line,phone,instructions,locations(name)')
+    .eq('user_id', user.id)
+    .eq('is_active', true)
+    .eq('is_default', true)
+    .maybeSingle();
+  const { data: preview, error: previewError } = address && !addressError
+    ? await sb.rpc('checkout_preview', { p_address: address.id })
+    : { data: null, error: null };
 
   async function place(form: FormData) {
     'use server';
-    const { sb } = await requireUser();
+    const { sb, user } = await requireUser();
+    if (!user) redirect('/login?next=%2Fcheckout');
     const method = String(form.get('method'));
     if (!['cod', 'airtel_money', 'tnm_mpamba'].includes(method)) redirect('/checkout?error=Choose%20a%20payment%20method');
     if ((method === 'airtel_money' && process.env.AIRTEL_MONEY_CHECKOUT_ENABLED !== 'true')
       || (method === 'tnm_mpamba' && process.env.TNM_MPAMBA_CHECKOUT_ENABLED !== 'true')) {
       redirect('/checkout?error=Mobile%20money%20checkout%20is%20not%20configured.%20Please%20choose%20Cash%20on%20delivery.');
     }
+    const { data: activeDefault, error: addressError } = await sb.from('addresses')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('is_active', true)
+      .eq('is_default', true)
+      .maybeSingle();
+    if (addressError || !activeDefault) {
+      redirect(`/checkout?error=${encodeURIComponent(addressError?.message ?? 'Add a default delivery address in Account before checkout.')}`);
+    }
     // All pricing, stock checks and splitting happen inside the database function.
-    const { data, error } = await sb.rpc('place_order', { p_address: Number(form.get('address')), p_method: method });
-    if (error) redirect(`/checkout?address=${form.get('address')}&error=${encodeURIComponent(error.message)}`);
+    const { data, error } = await sb.rpc('place_order', { p_address: activeDefault.id, p_method: method });
+    if (error) redirect(`/checkout?error=${encodeURIComponent(error.message)}`);
     redirect(`/orders?placed=${data}`);
   }
 
@@ -49,40 +51,39 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
     <>
       <h1>Checkout</h1>
       {error && <p className="error">{error}</p>}
+      {updated && <p className="notice" role="status">Your default delivery location was updated.</p>}
 
       <h2>Delivery address</h2>
-      {addresses?.length ? (
-        <form method="get" className="inline">
-          <select name="address" defaultValue={selected}>
-            {addresses.map((a) => {
-              const loc = Array.isArray(a.locations) ? a.locations[0] : a.locations;
-              return <option key={a.id} value={a.id}>{a.line}, {loc?.name}</option>;
-            })}
-          </select>
-          <button className="secondary">Use this address</button>
-        </form>
-      ) : <p className="muted">Add an address to see delivery availability and fees.</p>}
-
-      <details style={{ margin: '12px 0' }}>
-        <summary>Add a new address</summary>
-        <form action={addAddress} className="card" style={{ display: 'grid', gap: 8 }}>
-          <select name="location" required>
-            <option value="">District / town / campus / neighbourhood</option>
-            {locations?.map((l) => <option key={l.id} value={l.id}>{l.name} · {l.kind.replaceAll('_', ' ')}</option>)}
-          </select>
-          <input name="line" placeholder="House, street or landmark" required />
-          <input name="phone" placeholder="Phone for the rider" inputMode="tel" required />
-          <button>Save address</button>
-        </form>
-      </details>
-
-      {preview && !preview.deliverable && (
-        <div className="error">
-          <strong>We don't deliver to this address yet.</strong> {preview.message} Try another address, or check back soon.
+      {addressError ? (
+        <p className="error" role="alert">Your default delivery address could not be loaded. Please try again.</p>
+      ) : address ? (
+        <div className="checkout-address-card">
+          <strong>{address.label || 'Default address'}</strong>
+          <span>{address.line}</span>
+          <span>{(() => {
+            const location = address.locations as { name: string } | { name: string }[] | null;
+            return Array.isArray(location) ? location[0]?.name : location?.name;
+          })()}</span>
+          <small>{address.phone}</small>
+          {address.instructions && <small>{address.instructions}</small>}
+          <Link href="/account/locations?returnTo=%2Fcheckout">Change in My Locations</Link>
+        </div>
+      ) : (
+        <div className="market-empty">
+          <strong>No default delivery location is set.</strong>
+          <span>Add or choose your default address in Account to continue.</span>
+          <Link className="market-hero-cta" href="/account/locations?returnTo=%2Fcheckout">Manage My Locations</Link>
         </div>
       )}
 
-      {preview?.deliverable && (
+      {preview && !preview.deliverable && (
+        <div className="error">
+          <strong>Delivery is not available at your saved address.</strong> {preview.message} You can update your default location in My Locations.
+        </div>
+      )}
+      {previewError && <p className="error" role="alert">Delivery and checkout totals could not be verified. Please refresh or try again.</p>}
+
+      {preview?.deliverable && !previewError && (
         <>
           <h2>Order summary</h2>
           <table>
@@ -93,7 +94,6 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
             </tbody>
           </table>
           <form action={place} style={{ display: 'grid', gap: 8, marginTop: 12 }}>
-            <input type="hidden" name="address" value={selected} />
             <label><input type="radio" name="method" value="cod" defaultChecked style={{ width: 'auto', minHeight: 0 }} /> Cash on delivery</label>
             <label>
               <input type="radio" name="method" value="airtel_money" disabled={!airtelEnabled}

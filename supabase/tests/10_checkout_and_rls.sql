@@ -44,6 +44,7 @@ insert into commission_rules(scope,vendor_id,rate_bps) values ('vendor',2,500);
 insert into addresses(id,user_id,location_id,line,phone) overriding system value values
   (1,'00000000-0000-0000-0000-0000000000b1',3,'Area 3','+265991000001'),  -- Lilongwe City: deliverable
   (2,'00000000-0000-0000-0000-0000000000b1',6,'Mzuzu CBD','+265991000001'); -- Mzuzu: zone suspended
+select setval(pg_get_serial_sequence('addresses', 'id'), (select max(id) from addresses));
 
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
@@ -301,5 +302,31 @@ do $$ begin
   begin delete from audit_log; raise exception 'audit delete allowed';
   exception when others then if sqlerrm = 'audit delete allowed' then raise; end if; end;
 end $$;
+
+-- ===== Account location management preserves order address snapshots =====
+set role authenticated;
+select t_as('00000000-0000-0000-0000-0000000000b1');
+select save_delivery_address(1, 'Updated Home', 'home', 3, 'Updated Area 3', '+265991000001', null, true)
+  as replacement_address_id \gset
+reset role;
+select t_assert((select line from addresses where id = 1) = 'Area 3',
+  'editing an address used by orders preserves its historical delivery details');
+select t_assert(not (select is_active from addresses where id = 1),
+  'editing an order-linked address archives the old row');
+select t_assert((select is_default from addresses where id = :replacement_address_id),
+  'the replacement address becomes the default');
+select t_assert(exists(select 1 from orders where address_id = 1),
+  'historical orders retain their original address reference');
+
+set role authenticated;
+select t_as('00000000-0000-0000-0000-0000000000b1');
+update addresses set line = 'Direct update should be denied' where id = :replacement_address_id;
+select archive_delivery_address(:replacement_address_id);
+reset role;
+select t_assert((select line from addresses where id = :replacement_address_id) = 'Updated Area 3',
+  'addresses cannot be edited directly outside the Account RPC');
+select t_assert((select id from addresses where user_id = '00000000-0000-0000-0000-0000000000b1'
+  and is_active and is_default) = 2,
+  'archiving the default selects another active saved address');
 
 select 'ALL DB TESTS PASSED' as result;

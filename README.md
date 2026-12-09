@@ -7,8 +7,10 @@ DOORSTEP is a mobile-first, multi-vendor marketplace for Malawi. The app uses Ne
 ### Marketplace and checkout
 
 - Buyer accounts, vendor registration and administrator approval.
+- Account profile details, private profile-photo uploads, email/password updates, notifications, and role-gated buyer/seller tools.
 - Nationwide location hierarchy covering all 28 districts, with sample towns, campuses, trading centres and neighbourhoods. Location search includes descendants, so a district/region selection can find sellers in its towns.
 - Product catalogue, keyword/category/location/price/shop filters, cart and WhatsApp product sharing. WhatsApp is not used for checkout.
+- Customers manage saved delivery locations in Account. Home displays the selected general area read-only, and checkout uses only the active default address. Addresses referenced by previous orders are archived rather than changed or deleted.
 - One master order per checkout with a private fulfilment order per seller. Checkout calculates and stores seller-specific commission and earnings on the server, locks stock, snapshots items and checks active delivery zones.
 - The delivery charge is the zone fee plus the configured additional-pickup fee for each extra seller; it is split across seller orders for traceable delivery and COD amounts.
 - Sellers only see their own fulfilment orders. Mobile-money orders cannot enter vendor fulfilment until a provider event is server-verified. Buyers get consolidated order tracking and can confirm receipt.
@@ -32,7 +34,7 @@ Mobile-money checkout is disabled by default. Enabling a provider in Operations 
 
 ## Run locally
 
-1. Create a Supabase project and apply `supabase/migrations/0001_core_schema.sql` through `0006_auth_profile_trigger.sql` in order. Then apply `supabase/seed.sql`.
+1. Create a Supabase project and apply all migrations in `supabase/migrations/` in filename order. Then apply `supabase/seed.sql`.
 2. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 3. Install dependencies and run `npm install` then `npm run dev`.
 4. Create an administrator using the Supabase SQL editor:
@@ -45,6 +47,16 @@ Mobile-money checkout is disabled by default. Enabling a provider in Operations 
 5. Sign in as an administrator, open **Operations**, and activate/configure only the delivery zones that DOORSTEP can currently serve. All other areas remain searchable, but checkout correctly reports delivery as unavailable.
 
 New Auth users receive a profile and buyer role from a database trigger; email confirmation can remain enabled.
+
+### Optional local test accounts
+
+To try buyer, seller, and delivery-partner account experiences without confirmation or approval steps, use an isolated local Supabase instance only. This requires Docker and the Supabase CLI:
+
+1. Run `supabase start`, then `supabase db reset` to apply migrations and seed the local database.
+2. Get the local API URL, anon key, and service-role key from `supabase status`. Put the URL and anon key in `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`; put the service-role key in `SUPABASE_SERVICE_ROLE_KEY`.
+3. Set `DOORSTEP_LOCAL_TEST_ACCOUNTS=true` in `.env.local` and restart `npm run dev`.
+
+The local signup flow auto-confirms the email and provisions buyer, seller, and rider test profiles. Simulated approvals are visibly labelled **Local test · not verified**. The app rejects this mode outside development, without a loopback Supabase URL, or without the server-only local service-role key. Never point it at a hosted project or put the service-role key in a `NEXT_PUBLIC_*` variable. Leave the flag `false` for ordinary signup.
 
 ## Mobile-money integration contract and outstanding configuration
 
@@ -68,7 +80,7 @@ Other outstanding external/operational work:
 ## Tests and checks
 
 - `npm test` runs the focused pricing tests.
-- `bash supabase/tests/run.sh` runs the local Postgres checkout, RLS, payment-verification, rider-delivery and audit checks (requires PostgreSQL client/server tools and Bash).
+- `bash supabase/tests/run.sh` runs the local Postgres checkout, RLS, payment-verification, rider-delivery, audit and account-location checks (requires PostgreSQL client/server tools and Bash).
 - `npm run typecheck` and `npm run build` validate the app.
 
-These commands were not run in the current environment because Node.js/npm and PostgreSQL/Bash are unavailable here. Configure the Supabase project and provider credentials before deployment; no external payment service is active by default.
+Configure the Supabase project and provider credentials before deployment; no external payment service is active by default.

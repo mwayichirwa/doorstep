@@ -140,8 +140,11 @@ export default async function RiderDashboard({ searchParams }: { searchParams: P
     <>
       <h1>Rider dashboard</h1>
       {error && <p className="error">{error}</p>}
+      {rider.is_local_test && (
+        <p className="notice" role="status">LOCAL TEST ONLY: rider approval is simulated. This is not a verified delivery partner.</p>
+      )}
       <div className="card" style={{ marginBottom: 12 }}>
-        <p>Verification: <strong>{rider.status}</strong> · Operating location: {locations?.find((item) => item.id === rider.operating_location_id)?.name ?? 'Registered'}</p>
+      <p>Verification: <strong>{rider.is_local_test ? 'local test · not verified' : rider.status}</strong> · Operating location: {locations?.find((item) => item.id === rider.operating_location_id)?.name ?? 'Registered'}</p>
         <p>Availability: <strong>{rider.availability}</strong></p>
         <form action={availability}>
           <input type="hidden" name="available" value={rider.availability !== 'available' ? 'true' : 'false'} />
