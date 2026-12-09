@@ -1173,11 +1173,11 @@ body:has(.account-page) .header-search { display: none; }
     box-shadow: 0 -7px 24px rgba(16,54,34,.07);
     backdrop-filter: blur(14px);
   }
-  .mobile-navigation a { display: grid; justify-items: center; gap: 0.12rem; color: #7a867e; text-decoration: none; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; }
+  .mobile-navigation a { display: grid; min-height: 48px; place-items: center; color: #7a867e; text-decoration: none; }
   .mobile-navigation a.is-active { color: #075B3A; }
-  .mobile-nav-icon { position: relative; display: grid; width: 29px; height: 26px; place-items: center; border-radius: 10px; font-size: 0.72rem; font-weight: 850; line-height: 1; }
-  .mobile-cart-icon, .mobile-profile-icon { width: 22px; height: 22px; }
-  .mobile-navigation a.is-active .mobile-nav-icon { background: #e8f3eb; }
+  .mobile-nav-icon { position: relative; display: grid; width: 42px; height: 38px; place-items: center; border-radius: 12px; font-size: 0.78rem; font-weight: 850; line-height: 1; }
+  .mobile-home-icon, .mobile-cart-icon, .mobile-profile-icon { width: 25px; height: 25px; }
+  .mobile-navigation a.is-active .mobile-nav-icon { color: #fff; background: #168a3b; box-shadow: 0 3px 8px rgba(22, 138, 59, 0.22); }
   .mobile-nav-badge { position: absolute; top: -4px; right: -9px; display: grid; min-width: 16px; height: 16px; place-items: center; padding: 0 3px; border: 1px solid #fff; border-radius: 99px; color: #fff; background: #d84049; font-size: 0.55rem; font-weight: 800; }
   .recent-order-grid { grid-template-columns: 1fr; }
   .market-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
