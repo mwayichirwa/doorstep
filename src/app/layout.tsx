@@ -64,7 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     || '';
   const userInitials = user ? getNameInitials(displayName) : '';
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <div className="announcement-bar">
           <div className="announcement-inner"><span>Made for Malawi, delivered with care</span><span className="announcement-detail">Delivery is available in active delivery zones</span></div>
