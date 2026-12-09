@@ -30,7 +30,8 @@ Mobile-money checkout is disabled by default. Enabling a provider in Operations 
 ### PWA
 
 - Web app manifest, branded install icon, service worker and offline fallback page.
-- The service worker does not cache account, cart, checkout, order or API responses.
+- The service worker caches only the offline fallback page; application assets and account, cart, checkout, order and API requests are always fetched from the network.
+- Service workers are unregistered during local development to prevent stale assets and hydration mismatches.
 
 ## Run locally
 
