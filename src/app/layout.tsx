@@ -103,7 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 </svg>
                 <span>Cart</span>{cartCount > 0 && <span className="cart-count">{cartCount > 99 ? '99+' : cartCount}</span>}
               </Link>
-              <Link href="/account" className={`account-icon-link${user ? ' account-icon-link--initials' : ''}`} aria-label={user ? `Your account, ${displayName}` : 'Sign in'}>
+              <Link href="/account" className={`account-icon-link${user ? ' account-icon-link--initials' : ''}`} aria-label={user ? `Your profile, ${displayName}` : 'Sign in'}>
                 {user ? userInitials : (
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="8" r="3.5" />

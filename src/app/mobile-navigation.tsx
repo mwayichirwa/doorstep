@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 const items = [
   { href: '/', label: 'HOME' },
   { href: '/cart', label: 'CART' },
-  { href: '/account', label: 'ACCOUNT' },
+  { href: '/account', label: 'PROFILE' },
 ];
 
 export default function MobileNavigation({
@@ -22,7 +22,7 @@ export default function MobileNavigation({
   useEffect(() => {
     if (pathname === '/') setSelected('HOME');
     else if (pathname.startsWith('/cart') || pathname.startsWith('/checkout')) setSelected('CART');
-    else setSelected('ACCOUNT');
+    else setSelected('PROFILE');
   }, [pathname]);
   return (
     <nav className="mobile-navigation" aria-label="Mobile navigation">
@@ -39,7 +39,7 @@ export default function MobileNavigation({
                   <circle cx="10" cy="20" r="1" />
                   <circle cx="18" cy="20" r="1" />
                 </svg>
-              ) : item.label === 'ACCOUNT' ? (
+              ) : item.label === 'PROFILE' ? (
                 userInitials || (
                   <svg className="mobile-profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="8" r="3.5" />
