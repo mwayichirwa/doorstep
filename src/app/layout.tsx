@@ -94,23 +94,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.2 4.2 0 0 1 11 6.4l1 1 1-1a4.2 4.2 0 0 1 7.8 2.3Z" />
                 </svg>
               </Link>
-              <Link href="/cart" className="cart-link" aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ''}`}>
-                <svg className="cart-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6" />
-                  <path d="M8 8h13l-2.2 7H9.4L8 8Z" />
-                  <circle cx="10" cy="20" r="1" />
-                  <circle cx="18" cy="20" r="1" />
-                </svg>
-                <span>Cart</span>{cartCount > 0 && <span className="cart-count">{cartCount > 99 ? '99+' : cartCount}</span>}
-              </Link>
-              <Link href="/account" className={`account-icon-link${user ? ' account-icon-link--initials' : ''}`} aria-label={user ? `Your profile, ${displayName}` : 'Sign in'}>
-                {user ? userInitials : (
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="8" r="3.5" />
-                    <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
-                  </svg>
-                )}
-              </Link>
             </div>
           </div>
         </header>
