@@ -1134,8 +1134,33 @@ body:has(.account-page) .header-search { display: none; }
 .demo-checkout-form .checkout-address-card h2 { margin: 0; color: var(--green-950); font-size: 1rem; }
 .demo-checkout-form .checkout-address-card > p { margin: 0; color: #53665a; font-size: 0.82rem; }
 .demo-checkout-form .checkout-address-card > label { display: grid; gap: 0.25rem; color: #53665a; font-size: 0.76rem; font-weight: 650; }
-.demo-checkout-form .demo-payment-option { display: flex; align-items: center; gap: 0.5rem; color: #53665a; font-size: 0.82rem; }
-.demo-checkout-form .demo-payment-option input { width: auto; min-height: 0; accent-color: var(--green-700); }
+.demo-payment-help { margin: 0; color: #53665a; font-size: 0.77rem; }
+.demo-payment-dropdown { position: relative; z-index: 4; }
+.demo-payment-summary { display: flex; align-items: center; gap: 0.7rem; min-height: 62px; padding: 0.55rem 0.7rem; border: 1px solid #dfe7df; border-radius: 11px; background: #fff; cursor: pointer; list-style: none; }
+.demo-payment-summary::-webkit-details-marker { display: none; }
+.demo-payment-summary:focus-visible, .demo-payment-option:focus-visible { outline: 2px solid #168a3b; outline-offset: 2px; }
+.demo-payment-summary-text, .demo-payment-option-text { display: grid; min-width: 0; flex: 1; gap: 0.12rem; }
+.demo-payment-summary-text strong, .demo-payment-option-text strong { overflow: hidden; color: var(--green-950); font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
+.demo-payment-summary-text small, .demo-payment-option-text small { color: #65756a; font-size: 0.67rem; }
+.demo-payment-chevron { width: 18px; height: 18px; flex: 0 0 auto; color: var(--green-800); transition: transform 120ms ease; }
+.demo-payment-dropdown[open] .demo-payment-chevron { transform: rotate(180deg); }
+.demo-payment-menu { position: absolute; top: calc(100% + 0.35rem); right: 0; left: 0; display: grid; max-height: min(58vh, 390px); gap: 0.65rem; overflow: auto; padding: 0.7rem; border: 1px solid #dfe7df; border-radius: 12px; background: #fff; box-shadow: 0 12px 30px rgba(20, 54, 35, 0.16); }
+.demo-payment-group { display: grid; gap: 0.28rem; }
+.demo-payment-group > strong { padding: 0.15rem 0.35rem; color: #6b796e; font-size: 0.64rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.demo-payment-option { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 54px; padding: 0.42rem; border: 1px solid transparent; border-radius: 9px; color: var(--ink); background: #fff; text-align: left; cursor: pointer; }
+.demo-payment-option:hover, .demo-payment-option[aria-pressed="true"] { border-color: #d7e8d9; background: #f3f8f3; }
+.demo-payment-icon { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 11px; font-size: 0.62rem; font-weight: 850; letter-spacing: -0.03em; }
+.demo-payment-icon--cod { color: #17613e; background: #e8f4eb; }
+.demo-payment-icon--airtel { color: #c51f30; background: #fce8eb; }
+.demo-payment-icon--mpamba { color: #915c00; background: #fff1d6; }
+.demo-payment-icon--nbm { color: #234a8e; background: #e8eefb; }
+.demo-payment-icon--nbs { color: #006d68; background: #e4f4f3; }
+.demo-payment-icon--fdh { color: #12509a; background: #eaf2ff; }
+.demo-payment-icon--standard { color: #154c82; background: #e5eef9; }
+.demo-payment-icon--ecobank { color: #147342; background: #e7f2e7; }
+.demo-payment-icon--centenary { color: #76620c; background: #f3f0e2; }
+.demo-payment-icon--other-bank { color: #50546a; background: #eeeef2; font-size: 0.48rem; }
+.demo-payment-check { width: 18px; height: 18px; flex: 0 0 auto; color: #168a3b; }
 .demo-checkout-complete { padding: 1.4rem; }
 .demo-checkout-complete p { margin: 0; color: var(--green-900); font-weight: 750; }
 @keyframes loading-shimmer { to { background-position: -200% 0; } }
